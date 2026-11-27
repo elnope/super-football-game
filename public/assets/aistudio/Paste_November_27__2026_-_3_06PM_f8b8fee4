@@ -1,0 +1,1286 @@
+# WEB FOOTBALL 2026 — MATCH REALISM, INTELLIGENT AI, CONTROL RELIABILITY AND 120 FPS OVERHAUL
+
+Act as a senior AAA football gameplay engineer, football tactical AI specialist, real-time physics engineer, animation programmer and browser performance engineer.
+
+Continue developing the EXISTING Web Football 2026 project.
+
+Our target remains a genuinely enjoyable 3D football simulation inspired by eFootball 2026, with FC Online-style keyboard controls, running directly inside the browser.
+
+The current implementation is NOT accepted.
+
+Actual hands-on gameplay has revealed the following critical defects:
+
+1. Shooting is excessively easy. Almost every shot becomes a goal.
+2. Opponents can illegally steal the ball before or during kickoff preparation.
+3. Manual player switching frequently fails.
+4. Defensive player switching selects inappropriate or random players.
+5. Passing inputs sometimes fail during attacking possession.
+6. Goalkeepers are extremely ineffective and concede almost every shot.
+7. Goals have no convincing net-impact animation.
+8. Defensive AI on both teams is tactically unintelligent.
+9. Receiving aerial balls causes excessive and unrealistic rebounds.
+10. Passing trajectories and general ball physics remain inadequate.
+11. Rendering performance has not reached 120 FPS.
+
+These are actual user-reported gameplay defects. Do not dismiss them because earlier automated tests passed.
+
+Preserve existing graphics, assets, controls, menus, training modes, advanced shooting mechanics and all working systems.
+
+Do not rebuild the entire project.
+
+# PHASE 0 — SOURCE CODE AUDIT AND REUSE
+
+Before modifying the implementation, inspect the following repositories:
+
+Primary gameplay donor:
+
+https://github.com/modelence/open-soccer
+
+https://github.com/modelence/open-soccer/blob/main/AGENTS.md
+
+https://github.com/modelence/open-soccer/blob/main/src/client/game/engine.ts
+
+Investigate:
+
+- Assisted passing.
+- Pass-lane openness.
+- Receiver selection.
+- Player switching.
+- Auto-receiving.
+- Defensive pressing.
+- Defensive containment.
+- Goal-side positioning.
+- Goalkeeper planning.
+- Restart and kickoff states.
+
+Advanced football simulation donor:
+
+https://github.com/google-research/football
+
+https://github.com/google-research/football/blob/master/third_party/gfootball_engine/src/onthepitch/AIsupport/AIfunctions.cpp
+
+Investigate:
+
+- Interception prediction.
+- Player arrival-time estimation.
+- Tactical positioning.
+- Offensive and defensive role assignment.
+- Passing decisions.
+- Goalkeeper behaviour.
+- Ball control and physical contact.
+
+Additional physical simulation references:
+
+https://github.com/AbdSattout/football
+
+https://github.com/santisiri/fobal-simulator
+
+https://github.com/MohammadMarwan2005/football-simulation
+
+Official football rules:
+
+https://theifab.com/laws/latest/the-start-and-restart-of-play/
+
+https://www.theifab.com/laws/latest/determining-the-outcome-of-a-match/
+
+Rendering references:
+
+https://threejs.org/docs/pages/WebGLRenderer
+
+https://threejs.org/docs/pages/InstancedMesh.html
+
+https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
+
+If GitHub blob pages are inaccessible, attempt repository cloning, raw file endpoints, GitHub APIs or downloadable repository archives where supported by the environment.
+
+Do not merely list donor repositories in documentation.
+
+Inspect their actual implementations and port applicable algorithms where compatible and permitted.
+
+If a donor cannot be accessed, disclose that limitation and use another accessible reference.
+
+Do not falsely claim that source code has been reused.
+
+# PHASE 1 — ELIMINATE UNREALISTIC SHOOTING AND GUARANTEED GOALS
+
+## 1.1 Audit the shooting pipeline
+
+Trace the complete lifecycle of a shot:
+
+Input → shot charging → target selection → kicking animation → ball contact → launch velocity → physical trajectory → defensive collision → goalkeeper action → goal-line detection.
+
+Determine why almost every shot currently results in a goal.
+
+Investigate:
+
+- Excessive automatic aiming assistance.
+- Perfect goal-corner targeting.
+- Excessive shot accuracy.
+- Incorrect goalkeeper reaction times.
+- Weak defensive collision detection.
+- Incorrect goal-line detection.
+- Unrealistically large goal targets.
+- Shot trajectories being corrected after release.
+- Hidden guaranteed-goal logic.
+- Excessively high shooting attributes.
+- Predictive algorithms that always select unreachable goalkeeper targets.
+
+Remove any logic that guarantees a goal merely because the player presses D.
+
+Never directly assign a successful goal outcome when executing a shot.
+
+## 1.2 Implement contextual shot accuracy
+
+Shot quality must depend on:
+
+- Distance to goal.
+- Visible shooting angle.
+- Player finishing attribute.
+- Shot power.
+- Body orientation.
+- Preferred kicking foot.
+- Weak-foot ability.
+- Balance.
+- Current movement speed.
+- Stamina.
+- Defensive pressure.
+- Ball height.
+- Incoming ball velocity.
+- Shot preparation time.
+- Shot type.
+
+A balanced striker shooting with their preferred foot from close range should generally be more accurate than a sprinting midfielder attempting a difficult weak-foot shot from distance.
+
+Use bounded directional and elevation errors based on these factors.
+
+Use deterministic seeded randomness for reproducible tests.
+
+Apply accuracy variation when the shot is launched, not by arbitrarily changing the ball's destination afterward.
+
+Once released, the ball must follow the physical simulation.
+
+## 1.3 Implement realistic shot outcomes
+
+Shots must naturally produce:
+
+- Goals.
+- Goalkeeper catches.
+- Goalkeeper parries.
+- Defender blocks.
+- Deflections.
+- Shots wide.
+- Shots over the crossbar.
+- Shots hitting the post.
+- Shots hitting the crossbar.
+- Weak shots rolling toward the goalkeeper.
+- Dangerous rebounds.
+
+Do not replace guaranteed goals with guaranteed misses.
+
+Do not secretly enforce a predetermined scoreline or goal quota.
+
+The outcome must emerge from player skill, shot execution, defensive pressure, goalkeeper reach and physical interactions.
+
+## 1.4 Preserve advanced shooting mechanics
+
+Retain and improve existing:
+
+- Normal shots.
+- Finesse shots.
+- Trivela shots.
+- Chip shots.
+- Knuckleballs.
+- Dipping shots.
+- Rising shots.
+- Low driven shots.
+- Power shots.
+
+Preserve the existing keyboard mappings unless a genuine input conflict is identified.
+
+Every shot type must have meaningful strengths and weaknesses.
+
+A power shot should require preparation and be vulnerable to defensive pressure.
+
+A finesse shot should trade some speed for curve and accuracy.
+
+A knuckleball should use low-spin unsteady aerodynamic forces, not guaranteed unpredictable goals.
+
+# PHASE 2 — COMPLETE GOALKEEPER INTELLIGENCE OVERHAUL
+
+Goalkeepers must become competent footballers rather than passive goal-line obstacles.
+
+Implement a complete predictive goalkeeper controller shared by both teams.
+
+## 2.1 Active goalkeeper positioning
+
+Before a shot occurs, the goalkeeper must:
+
+- Track the ball and attacking threats.
+- Adjust depth according to distance and shooting angle.
+- Protect the near post.
+- Reduce exposed goal area.
+- Maintain an appropriate position between the ball and goal.
+- Anticipate one-on-one situations.
+- Prepare for crosses.
+- Avoid unnecessary movement away from goal.
+- Adopt a realistic ready stance.
+
+Use the geometry of the visible goal opening to determine positioning.
+
+Do not simply remain at the center of the goal.
+
+## 2.2 Predictive shot interception
+
+Use the same authoritative ball physics model as the match simulation.
+
+Predict the ball trajectory, accounting for:
+
+- Gravity.
+- Aerodynamic drag.
+- Magnus force.
+- Ground bounces.
+- Deflections.
+- Knuckleball instability.
+- Ball speed and height.
+
+Find physically reachable interception points before the ball completely crosses the goal line.
+
+Estimate:
+
+- Ball arrival time.
+- Goalkeeper reaction delay.
+- Required movement.
+- Animation preparation duration.
+- Hand-contact timing.
+- Maximum reach.
+- Recovery constraints.
+
+Select the most appropriate save action.
+
+The goalkeeper must initiate the correct animation early enough to attempt a save.
+
+Do not wait until the ball is already beside or behind the goalkeeper.
+
+## 2.3 Goalkeeper save types
+
+Implement or improve:
+
+- Standing catch.
+- Low central save.
+- Low diving save.
+- Medium-height diving save.
+- High diving save.
+- Near-post block.
+- One-on-one spread save.
+- Foot save.
+- Punching.
+- Parrying.
+- Cross interception.
+- Sweeper-keeper rushing.
+- Recovery after a dive.
+
+Choose the save animation based on predicted contact height, direction and time.
+
+Synchronize physical hand and body collision volumes with animation poses.
+
+Never stop the ball before legitimate contact occurs.
+
+## 2.4 Catch versus parry
+
+A manageable central shot should normally be caught.
+
+A difficult or powerful shot may be pushed away.
+
+The decision must depend on:
+
+- Ball speed.
+- Reach difficulty.
+- Body alignment.
+- Contact location.
+- Goalkeeper handling attributes.
+- Shot spin.
+- Current balance.
+
+When parrying, redirect the ball using a physically plausible contact impulse.
+
+Prefer pushing dangerous balls away from the central shooting area when possible.
+
+Do not always deflect the ball directly back to the shooter.
+
+## 2.5 Difficulty and balance
+
+Support meaningful goalkeeper difficulty levels.
+
+Improve positioning, reactions, decision-making and handling as difficulty increases.
+
+Do not implement difficulty by magically enlarging collision volumes or changing ball trajectories.
+
+The default Professional goalkeeper should be competent enough to save routine shots.
+
+An unreachable top-corner shot may still score.
+
+# PHASE 3 — FIX KICKOFF AND RESTART RULES
+
+Implement an authoritative match restart state machine.
+
+Suggested states:
+
+- RESTART_SETUP
+- WAITING_FOR_KICKOFF
+- KICKOFF_COMMITTED
+- BALL_IN_PLAY
+- OPEN_PLAY
+- GOAL_CONFIRMED
+- CELEBRATION
+
+Follow IFAB Law 8:
+
+- Place the ball stationary at the center mark.
+- Except for the kickoff taker, players must remain in their own half before the ball is in play.
+- Opponents must remain at least 9.15 metres from the ball.
+- The ball becomes live when legally kicked and clearly moves.
+- The kickoff taker cannot touch the ball again before another player touches it.
+
+Before the legal kickoff:
+
+- Opponents cannot enter the protected restart area.
+- Opponents cannot tackle the kickoff taker.
+- Opponents cannot intercept or acquire ball ownership.
+- AI pressing must remain disabled where prohibited.
+- Ball possession cannot change through ordinary proximity detection.
+- The selected kickoff player must remain controllable.
+- A valid passing or kickoff command must execute reliably.
+
+After the ball is legally in play, release the restrictions and resume normal football rules.
+
+Do not give the kickoff team arbitrary invincibility after a legal restart.
+
+If an opponent intercepts a legal pass after the kickoff, that is valid.
+
+Apply equivalent restart-aware state management to relevant free kicks, throw-ins, corners and goal kicks.
+
+Test both teams taking kickoffs at match start, after goals and after halftime.
+
+# PHASE 4 — FIX PLAYER SWITCHING PERMANENTLY
+
+This is a recurring defect and requires architectural correction.
+
+## 4.1 Single authoritative selection manager
+
+Create or repair a centralized player-selection manager.
+
+Maintain separate persistent values for:
+
+- controlledPlayerId
+- ballOwnerId
+- possessionTeam
+- intendedReceiverId
+- pendingManualSwitch
+- activeReceivingState
+- selectionLock
+- lastSwitchReason
+- lastSwitchTimestamp
+
+Only the selection manager may commit changes to the human-controlled player.
+
+Do not allow tactical AI, ball physics, possession handling and renderer code to independently overwrite controlledPlayerId.
+
+## 4.2 Reliable defensive switching
+
+When the user presses S during defensive possession:
+
+Select a suitable teammate according to:
+
+- Predicted time to intercept the ball.
+- Distance to the ball carrier.
+- Distance to the predicted ball position.
+- Goal-side positioning.
+- Defensive angle.
+- Available movement direction.
+- Player role.
+- Current momentum.
+- Defensive urgency.
+
+Do not select players randomly.
+
+Do not simply select the nearest player to the controlled player.
+
+Do not select a distant forward when a nearby defender is capable of challenging the ball.
+
+Exclude goalkeepers from ordinary manual switching unless the current gameplay context explicitly warrants goalkeeper control.
+
+If several candidates are similarly suitable, allow repeated S presses to cycle through reasonable alternatives.
+
+Add optional directional switching with a configurable modifier.
+
+## 4.3 Manual switching priority
+
+A valid manual switching request must take priority over automatic defensive switching.
+
+Automatic switching must not immediately revert the user's selection.
+
+Use a short, configurable manual selection lock or event-based protection.
+
+Avoid overly long cooldowns that make repeated switching feel unresponsive.
+
+Clear stale receiving states and selection requests when necessary.
+
+The user must always understand which player is selected.
+
+## 4.4 Input reliability
+
+Audit:
+
+- keydown and keyup processing.
+- Browser keyboard focus.
+- Key-repeat handling.
+- Simultaneous inputs.
+- Modifier combinations.
+- Cooldowns.
+- Input queue expiration.
+- Pause and resume.
+- Training resets.
+- Possession changes.
+- Animation locks.
+
+A valid S press must not be silently discarded.
+
+Record every switching request and its result in developer mode.
+
+## 4.5 Cursor invariants
+
+During active gameplay:
+
+- Exactly one eligible human-controlled footballer must be selected.
+- The cursor must remain visible.
+- The HUD player name must match the selected player.
+- The minimap marker must match the selected player.
+- Ball ownership and player selection must remain independent.
+
+Do not clear controlledPlayerId merely because the ball has no owner.
+
+# PHASE 5 — FIX ATTACKING INPUTS AND PASS EXECUTION
+
+The user reports that pressing pass during attacking possession sometimes does nothing.
+
+Investigate the actual root cause.
+
+Trace each input through:
+
+Keyboard → contextual action resolution → command queue → possession validation → animation → contact event → ball launch.
+
+## 5.1 Contextual S and W behaviour
+
+Preserve FC Online controls:
+
+- S: short pass while attacking; player switching while defending.
+- W: through ball while attacking; goalkeeper rush while defending.
+- A: lofted pass/cross while attacking; sliding tackle while defending.
+- D: shooting while attacking; standing challenge while defending.
+
+Determine context from authoritative match state and actual playable possession.
+
+Do not rely solely on stale possession flags.
+
+When the controlled player is about to receive a reachable ball, allow valid attacking actions to be buffered for a first-time pass or shot.
+
+## 5.2 Action buffering
+
+Implement a bounded input buffer for:
+
+- One-touch passes.
+- One-touch shots.
+- Passes immediately after receiving.
+- Passes during short animation transitions.
+- Actions initiated while preparing a first touch.
+
+Use a short, configurable buffering window.
+
+Commands must execute once when their conditions become valid.
+
+Do not execute stale commands after an unrelated possession change.
+
+Do not queue commands indefinitely.
+
+Every command must have a documented outcome:
+
+- Accepted.
+- Buffered.
+- Executed.
+- Expired.
+- Rejected with a reason.
+
+Do not silently discard valid attacking input.
+
+## 5.3 Pass execution lifecycle
+
+Implement a reliable action lifecycle:
+
+REQUESTED → VALIDATED → PREPARING → CONTACT → RELEASED → COMPLETED.
+
+Ensure that:
+
+- A committed pass cannot be lost because the animation state changed.
+- A pass cannot execute twice.
+- The ball is released on the correct contact frame.
+- Control transfers to the intended receiver.
+- Auto-receiving begins immediately.
+- The receiver remains aware of the incoming pass.
+
+If the intended receiver becomes invalid before kick contact, resolve the action using a sensible fallback or explicitly cancel it.
+
+# PHASE 6 — REBUILD PASSING TRAJECTORIES
+
+Passing must feel like an actual football game rather than a generic ball-launch mechanic.
+
+## 6.1 Assisted receiver selection
+
+For ordinary short passes and through balls, prioritize the nearest suitable teammate in the intended direction.
+
+Evaluate:
+
+- Directional alignment.
+- Distance.
+- Receiver movement.
+- Pass-lane openness.
+- Defensive interception risk.
+- Receiver reachability.
+- Offside status where relevant.
+
+Do not select an unnecessarily distant teammate when a nearby viable teammate exists.
+
+Respect stronger directional input and long-pass charging where appropriate.
+
+## 6.2 Solve the actual trajectory
+
+Use a physically consistent trajectory solver.
+
+For each intended pass:
+
+1. Determine the intended receiver.
+2. Estimate their reachable future position.
+3. Choose the appropriate receiving point.
+4. Estimate ball travel time.
+5. Solve initial velocity and elevation.
+6. Verify the resulting trajectory against the actual physics integrator.
+7. Evaluate defender interception risk.
+8. Launch the ball.
+
+Do not continually steer the ball toward the intended receiver after release.
+
+## 6.3 Distinct pass types
+
+Implement meaningful differences between:
+
+- Short ground pass.
+- Driven ground pass.
+- Through ball.
+- Lofted through ball.
+- Long aerial pass.
+- Standard cross.
+- High cross.
+- Low cross.
+- Cutback.
+- One-touch pass.
+- Header pass.
+
+Ground passes should roll naturally and decelerate.
+
+Long aerial passes should arc and descend toward a reachable receiving position.
+
+Through balls should lead teammates into space.
+
+Crosses should arrive at appropriate heights for headers, volleys or chest control.
+
+Do not use the same velocity and elevation formula for every type of pass.
+
+# PHASE 7 — FIX AERIAL FIRST TOUCH AND BALL CONTROL
+
+The current aerial receiving system causes the ball to bounce unrealistically far away.
+
+This is unacceptable.
+
+Audit the collision and possession transition when a player receives an aerial ball.
+
+Investigate:
+
+- Excessive coefficient of restitution.
+- Incorrect collision normals.
+- Capsule collider overlap.
+- Multiple impulses in the same tick.
+- Ground collision immediately following player contact.
+- Incorrect inheritance of player velocity.
+- Conflicts between generic collision response and first-touch handling.
+
+## 7.1 Context-sensitive first touch
+
+Implement height-dependent receiving actions:
+
+- Ground-level ball: foot control.
+- Low bouncing ball: foot or shin control.
+- Waist-height ball: thigh control.
+- Chest-height ball: chest control.
+- Head-height ball: header.
+- Unreachable ball: no automatic possession.
+
+Choose the appropriate body contact and animation.
+
+## 7.2 Cushioning mechanics
+
+A legitimate first touch should absorb part of the incoming relative velocity.
+
+Use a controlled contact response based on:
+
+- Incoming ball velocity relative to the receiving body part.
+- Body orientation.
+- Ball control attribute.
+- Balance.
+- Player movement.
+- Pressure.
+- Contact quality.
+
+A successful chest control should normally drop the ball toward the player's feet.
+
+A successful foot control should keep the ball within a playable distance.
+
+A difficult pass or poor first touch may still produce a loose ball.
+
+Do not turn all body collisions into strong rebounds.
+
+Do not use ball teleportation or invisible magnetic attraction to conceal physical bugs.
+
+Ensure a valid control contact is processed only once, rather than applying both a generic collision impulse and a full first-touch impulse.
+
+## 7.3 Preserve football actions
+
+Allow:
+
+- Chest control followed by dribbling.
+- Thigh control.
+- Controlled aerial reception.
+- First-time volley.
+- First-time header.
+- One-touch passing.
+- Directional first touch.
+- Sprinting first touch.
+
+# PHASE 8 — INTELLIGENT DEFENSIVE AI FOR BOTH TEAMS
+
+Replace simplistic ball-chasing AI with coordinated tactical defending.
+
+Use one shared defensive decision-making architecture for the user's teammates and the opponent.
+
+Do not make AI teammates deliberately passive.
+
+## 8.1 Dynamic defensive role assignment
+
+Assign nearby defenders complementary roles:
+
+PRIMARY_PRESSER:
+Challenges the ball carrier.
+
+SECONDARY_CONTAIN:
+Blocks dribbling routes and supports the presser.
+
+PASS_LANE_BLOCKER:
+Positions between the ball carrier and dangerous receiving options.
+
+MARKER:
+Tracks a threatening attacker.
+
+COVER_DEFENDER:
+Protects space behind the pressing players.
+
+BACK_LINE:
+Maintains the defensive line and protects depth.
+
+RECOVERY_RUNNER:
+Returns to defensive position after losing possession.
+
+Do not assign every defender the same ball-chasing role.
+
+Use stable role assignments with hysteresis so defenders do not constantly exchange responsibilities.
+
+## 8.2 Defensive positioning
+
+Each defender must consider:
+
+- Ball location.
+- Own goal location.
+- Opponent positioning.
+- Teammate positioning.
+- Assigned tactical role.
+- Formation anchor.
+- Passing lanes.
+- Shooting lanes.
+- Opponent movement.
+- Defensive line.
+- Dangerous open space.
+
+Defenders should generally remain goal-side of threatening attackers.
+
+Center backs should protect central scoring areas.
+
+Fullbacks should defend wide areas and track overlapping runners.
+
+Defensive midfielders should protect the space in front of the center backs.
+
+## 8.3 Intelligent pressing
+
+A nearby defender should pressure the ball carrier when appropriate.
+
+Other defenders should provide cover and intercept passing options.
+
+Do not send an entire defensive line toward one attacker.
+
+Implement pressing triggers:
+
+- Heavy first touch.
+- Poor body orientation.
+- Loose ball.
+- Receiver facing their own goal.
+- Isolated attacker.
+- Dangerous shooting opportunity.
+- Backward pass under pressure.
+
+Implement stamina costs and tactical risk.
+
+## 8.4 Shooting-lane blocking
+
+When an attacker prepares a shot, nearby defenders should attempt to close the shooting lane.
+
+Use predicted shooting direction, distance and reaction time.
+
+Defender blocks must require legitimate physical contact.
+
+Do not create invisible walls.
+
+## 8.5 Marking and tracking runs
+
+Implement dynamic marking assignments.
+
+Prioritize dangerous attackers in central areas and around the penalty box.
+
+Track runs into space.
+
+Pass marking responsibility between defenders when appropriate.
+
+Prevent multiple defenders from unnecessarily marking the same attacker while another attacker remains completely unmarked.
+
+## 8.6 Defensive transitions
+
+When possession is lost:
+
+- Nearby players may counterpress.
+- Other players recover toward defensive positions.
+- Center backs protect depth.
+- Fullbacks recover their channels.
+- Midfielders close central passing lanes.
+- The formation reorganizes smoothly.
+
+Do not teleport players into formation.
+
+Implement a sensible transition between attacking shape and defensive shape.
+
+## 8.7 User-controlled player integration
+
+Tactical AI must not override manual movement of the controlled player.
+
+When the user switches to a new defender:
+
+- Remove AI movement authority from that player.
+- Restore AI control to the previously controlled player.
+- Reassign defensive responsibilities.
+- Maintain coordinated team shape.
+
+Q second-man pressure should summon one appropriate supporting defender rather than causing every teammate to chase the ball.
+
+# PHASE 9 — REALISTIC GOAL NET PHYSICS AND GOAL FEEDBACK
+
+Goals currently lack convincing net impact.
+
+Implement a deformable goal net.
+
+Prefer a lightweight mass-spring, Verlet or position-based dynamics system suitable for browser rendering.
+
+## 9.1 Goal net simulation
+
+The net should contain:
+
+- Fixed anchor points at posts and crossbar.
+- Flexible interior nodes.
+- Structural constraints.
+- Appropriate damping.
+- Rest-shape recovery.
+- Collision handling with the football.
+
+Use localized impact deformation.
+
+When a powerful shot strikes the net:
+
+- The impacted region stretches backward.
+- The deformation spreads through nearby net segments.
+- The net oscillates naturally.
+- Energy gradually dissipates.
+- The net returns to its resting shape.
+
+A weak rolling shot should produce a smaller response.
+
+The impact must occur at the actual ball-contact location.
+
+Do not play the same canned whole-net animation for every goal.
+
+## 9.2 Ball interaction
+
+The net must slow and contain the ball.
+
+The ball may rebound or drop naturally inside the goal.
+
+Prevent the ball from passing straight through the net.
+
+Use an efficient collision representation where appropriate.
+
+Do not create a solid white opaque wall behind the goal.
+
+## 9.3 Correct goal detection
+
+Follow IFAB Law 10.
+
+A goal is confirmed only when the whole ball crosses the goal line between the posts and beneath the crossbar, subject to the rules.
+
+Use continuous or swept detection to avoid missing fast-moving crossings.
+
+Prevent:
+
+- Goals awarded before the ball crosses completely.
+- Goals awarded outside the posts.
+- Goals awarded above the crossbar.
+- Duplicate goals.
+- Score increments from net collisions alone.
+
+Goal detection and net contact must remain separate systems.
+
+## 9.4 Goal presentation
+
+After a confirmed goal:
+
+- Preserve ball movement into the net.
+- Play appropriate net-impact audio.
+- Trigger stadium crowd reactions.
+- Update the scoreboard once.
+- Allow a short celebration.
+- Optionally display a replay.
+- Prepare the next legal kickoff.
+
+Do not immediately teleport the ball back to midfield before the player can see it hit the net.
+
+# PHASE 10 — IMPROVE THE ENTIRE PHYSICAL SIMULATION
+
+Use consistent SI units.
+
+Maintain one authoritative ball state.
+
+Improve and calibrate:
+
+- Gravity.
+- Aerodynamic drag.
+- Magnus force.
+- Angular velocity.
+- Ground friction.
+- Rolling resistance.
+- Restitution.
+- Ball spin decay.
+- Bounce behaviour.
+- Player collision.
+- Post and crossbar collision.
+- Net interaction.
+- First-touch contact.
+- Goalkeeper contact.
+
+Use fixed simulation timesteps and appropriate substeps or continuous collision detection.
+
+Prevent frame-rate-dependent forces.
+
+Avoid applying the same force twice.
+
+Ensure physics prediction matches actual simulation.
+
+Preserve existing advanced shooting mechanics.
+
+Test identical initial conditions at 30, 60, 120 and 144 FPS rendering rates.
+
+The ball trajectory and match outcomes should remain consistent within documented numerical tolerances.
+
+# PHASE 11 — REMOVE THE 60 FPS LIMIT AND TARGET 120 FPS
+
+The game must support rendering above 60 FPS.
+
+## 11.1 Diagnose the actual frame-rate limitation
+
+Inspect:
+
+- Hardcoded 60 FPS limits.
+- setInterval loops.
+- setTimeout-based frame pacing.
+- Fixed 16.67 ms rendering intervals.
+- requestAnimationFrame throttling.
+- Duplicate animation loops.
+- Browser preview limitations.
+- Display refresh rate.
+- Browser power-saving modes.
+- CPU bottlenecks.
+- GPU bottlenecks.
+- Excessive draw calls.
+- Shadow-map rendering.
+- Skeletal animation costs.
+- Garbage collection.
+- Post-processing.
+- DOM updates.
+
+Do not assume the game is GPU-limited without profiling.
+
+## 11.2 Separate rendering from simulation
+
+Keep physics simulation independent of rendering frequency.
+
+Use:
+
+- Fixed-step simulation.
+- Accumulator-based updates.
+- Interpolated rendering.
+- requestAnimationFrame or the appropriate Three.js animation loop.
+- Frame-rate-independent input and movement.
+- Frame-rate-independent animation.
+
+A 60 Hz authoritative simulation with interpolation may render smoothly at 120 or 144 FPS.
+
+Use additional simulation substeps where genuinely required by ball physics.
+
+Do not simply double the frequency of every AI and physics operation.
+
+Do not make the game run twice as fast at 120 FPS.
+
+## 11.3 Add frame-rate settings
+
+Support:
+
+- 30 FPS.
+- 60 FPS.
+- 120 FPS.
+- 144 FPS.
+- Uncapped / display synchronization.
+
+Default to the highest appropriate setting supported by the environment or preserve the user's explicit selection.
+
+The FPS indicator must report actual rendered frames.
+
+Do not report simulation ticks as rendered FPS.
+
+## 11.4 Optimize tactical AI
+
+Use staggered AI updates.
+
+Possible starting architecture:
+
+- Input and urgent gameplay actions: simulation frequency.
+- Ball physics: fixed-step frequency with substeps as needed.
+- High-priority nearby player decisions: frequent updates.
+- Tactical role assignment: lower-frequency updates.
+- Distant off-ball positioning: staggered updates.
+- Rendering and animation interpolation: display frequency.
+
+Tune these frequencies based on profiling and gameplay responsiveness.
+
+Cache repeated trajectory predictions where valid.
+
+Invalidate caches when the ball trajectory changes.
+
+Avoid recomputing identical interception predictions independently for every player every frame.
+
+## 11.5 Optimize graphics
+
+Use:
+
+- InstancedMesh for stadium crowds and repeated objects.
+- Shared geometries and materials.
+- Appropriate LOD.
+- Frustum culling.
+- Texture compression where supported.
+- Object pooling.
+- Efficient animation updates.
+- Batched static stadium geometry.
+- Efficient shadow maps.
+- Reduced unnecessary post-processing.
+- Reused vectors and temporary objects.
+- Limited allocations inside hot loops.
+
+Avoid excessive DOM updates every frame.
+
+Update noncritical HUD information at an appropriate lower frequency.
+
+Do not reduce graphical sharpness to fake improved performance.
+
+## 11.6 Performance budget
+
+Target 120 FPS on capable hardware at native 1920×1080 resolution using an appropriate Performance or Medium graphics preset.
+
+A 120 FPS frame has approximately 8.33 ms of wall-clock time.
+
+Profile actual CPU and GPU bottlenecks separately.
+
+Measure:
+
+- Average rendered FPS.
+- Median frame time.
+- 95th and 99th percentile frame times.
+- 1% low FPS.
+- Simulation CPU cost.
+- Tactical AI CPU cost.
+- Rendering submission cost.
+- GPU execution time where available.
+- Draw calls.
+- Triangles.
+- Drawing-buffer resolution.
+- Memory usage.
+- Long tasks and garbage collection.
+
+Test actual matches with all 22 players, spectators, shadows and active physics.
+
+Do not claim 120 FPS based solely on theoretical simulation throughput.
+
+If the AI Studio preview is limited to 60 Hz, verify the production build independently in a compatible high-refresh-rate browser environment.
+
+Clearly disclose environmental limitations.
+
+# PHASE 12 — MANDATORY REGRESSION AND GAMEPLAY TESTING
+
+Create reproducible automated scenarios and playable training drills.
+
+## Shooting tests
+
+Run a statistically meaningful batch of varied shots:
+
+- Close-range unpressured shots.
+- Close-range pressured shots.
+- Medium-distance shots.
+- Long-distance shots.
+- Weak-foot shots.
+- Sprinting shots.
+- Difficult-angle shots.
+- High-power shots.
+- Finesse shots.
+- Knuckleballs.
+- One-on-one situations.
+
+Record:
+
+- Shot distance.
+- Pressure.
+- Shot type.
+- Initial velocity.
+- Launch angle.
+- On-target rate.
+- Defender block rate.
+- Goalkeeper save rate.
+- Goal conversion rate.
+- Goalkeeper catch and parry rates.
+
+Compare before and after.
+
+Routine situations must not produce near-guaranteed goals.
+
+Do not hardcode target conversion rates into the simulation.
+
+## Kickoff tests
+
+Verify:
+
+- Opponents cannot steal the ball before legal kickoff.
+- Opponents remain outside the required area.
+- Both teams can execute kickoffs correctly.
+- Restrictions end after the ball becomes live.
+- Restart works after every goal and halftime.
+
+## Switching tests
+
+Test:
+
+- Defensive switching near the ball carrier.
+- Switching between center backs.
+- Switching to a midfielder.
+- Rapid consecutive S presses.
+- Switching after interception.
+- Switching during a loose ball.
+- Switching during an aerial pass.
+- Switching after goalkeeper parries.
+- Switching after possession changes.
+
+Use actual keyboard events in the browser.
+
+Ensure manual switches are not overwritten by automatic selection.
+
+## Passing tests
+
+Test:
+
+- Short passes.
+- Through balls.
+- Long passes.
+- Crosses.
+- One-touch passes.
+- Passing while sprinting.
+- Passing immediately after receiving.
+- Passing under pressure.
+- Passing after switching players.
+- Passing during legitimate animation transitions.
+
+Record accepted, executed, buffered and rejected inputs.
+
+Valid passing inputs must not disappear silently.
+
+## First-touch tests
+
+Test:
+
+- Slow ground passes.
+- Fast ground passes.
+- Bouncing balls.
+- Aerial balls at foot height.
+- Thigh-height reception.
+- Chest-height reception.
+- Headers.
+- Difficult pressured reception.
+
+Measure the outgoing ball velocity and distance after the first touch.
+
+Successful routine controls must not cause the ball to fly unrealistically far away.
+
+## Defensive AI tests
+
+Test:
+
+- Central attacks.
+- Wing attacks.
+- Overlapping fullbacks.
+- Through balls.
+- Counterattacks.
+- Attacks near the penalty box.
+- Defensive recovery.
+- Second-man pressure.
+- Shooting-lane blocking.
+- Cross defending.
+
+Inspect tactical positions visually.
+
+Verify that defenders do not all chase the same player.
+
+## Goal net tests
+
+Test:
+
+- Weak rolling goal.
+- Powerful central goal.
+- Top-corner goal.
+- Side-net impact.
+- Rebounds inside the goal.
+- Shots outside the goal.
+- Shots hitting the post.
+- Shots hitting the crossbar.
+
+Record actual net deformation.
+
+## Performance tests
+
+Run representative full 11v11 matches.
+
+Compare:
+
+- 60 FPS rendering.
+- 120 FPS rendering.
+- 144 FPS rendering where available.
+
+Verify consistent simulation behaviour.
+
+Record real browser frame-time measurements.
+
+# PHASE 13 — HANDS-ON QUALITY ASSURANCE
+
+Automated tests alone are insufficient.
+
+Launch the actual playable game.
+
+Use real keyboard inputs.
+
+Play complete matches against the AI.
+
+Where supported, record gameplay and inspect screenshots or video.
+
+Evaluate:
+
+- Is scoring challenging but fair?
+- Do goalkeepers save routine shots?
+- Does defensive AI maintain a believable shape?
+- Can the user reliably switch defenders?
+- Do valid passing inputs execute?
+- Do aerial passes have believable trajectories?
+- Can players control aerial balls naturally?
+- Does the net react convincingly to powerful goals?
+- Is the game smooth at high refresh rates?
+- Does the game remain visually sharp?
+
+Do not claim that the game feels like FC Online or eFootball unless actual gameplay evidence supports that claim.
+
+# EXECUTION PRIORITY
+
+P0: Audit input, possession and match state architecture.
+
+P1: Fix kickoff, passing failures and player switching.
+
+P2: Rebalance shooting and overhaul goalkeeper intelligence.
+
+P3: Implement coordinated defensive AI.
+
+P4: Improve passing trajectories and aerial first touches.
+
+P5: Implement deformable goal nets and goal presentation.
+
+P6: Remove artificial 60 FPS limits and optimize for 120 FPS.
+
+P7: Run regression tests, play complete matches and tune gameplay.
+
+Keep a playable baseline after each phase.
+
+Do not introduce unrelated game modes, redesign the entire UI or replace working assets unnecessarily.
+
+Actually modify project files and execute tests.
+
+Do not stop after producing a plan.
+
+# FINAL DELIVERY
+
+Provide the updated playable game and complete project.
+
+Include:
+
+1. Exact root causes identified.
+2. Modified source files.
+3. Donor algorithms actually reused.
+4. Before-and-after gameplay behaviour.
+5. Shooting outcome distributions.
+6. Goalkeeper performance results.
+7. Player switching and passing reliability results.
+8. Kickoff rule verification.
+9. Defensive AI screenshots or recordings.
+10. Goal net deformation evidence.
+11. Actual browser FPS and frame-time measurements.
+12. Remaining defects and environmental limitations.
+
+Do not mark incomplete work as finished.
+
+Do not fake performance results.
+
+Do not downgrade visual quality without explicit permission.
+
+The objective is a genuinely competitive, physically convincing, tactically intelligent and responsive football game that remains enjoyable over repeated full matches.
+
+Begin implementation immediately.

@@ -39,10 +39,10 @@ export const GAME_TEMPLATE = `<div id="game-container">
     </div>
 
     <div class="controls-hint-mini" id="controls-hint-mini">
-      <b>Arrows</b> Move · <b>E</b> Sprint · <b>C</b> Shield/Jockey<br/>
-      <b>S</b> Pass/Switch · <b>W</b> Through/GK · <b>A</b> Cross/Slide<br/>
-      <b>D</b> Shot · <b>DD</b> Low Driven · <b>Z+D</b> Finesse · <b>Q+D</b> Chip · <b>C+D</b> Trivela<br/>
-      <b>Shift+D/Z+D/Q+D/C+D</b> Power/Knuckle/Dip/Rise · <b>F1-F4</b> Tactics
+      <b>Arrows</b> Move/Aim · <b>E</b> Sprint · <b>C</b> Shield/Jockey · <b>C+E</b> Cancel/Fast Jockey<br/>
+      <b>Attack:</b> <b>S</b> Pass · <b>W</b> Through · <b>A</b> Cross · <b>D</b> Shot · <b>D→S / A→S</b> Fake Shot/Cross<br/>
+      <b>Defend:</b> <b>S/Tab</b> Switch · <b>Shift+Arrows</b> Dir Switch · <b>D</b> Contain/Mark · <b>Space</b> Standing Tackle (Hold: Contest) · <b>A</b> Slide · <b>Q</b> 2nd Press · <b>W</b> GK Rush<br/>
+      <b>Shots:</b> <b>Z/Q/C+D</b> Finesse/Chip/Trivela · <b>Shift+D/Z/Q/C+D</b> Power/Knuckle/Dip/Rise · <b>F1-F4</b> Tactics · <b>F9</b> Debug
     </div>
   </div>
 </div>
@@ -67,24 +67,30 @@ export const GAME_TEMPLATE = `<div id="game-container">
 
 <!-- DEVELOPER GAMEPLAY DEBUG OVERLAY (F9) -->
 <div id="debug-overlay">
-  <div class="dbg-h">Control &amp; Possession</div>
+  <div class="dbg-h">Player Switching &amp; Input Latency</div>
   <div id="dbg-control"></div>
-  <div class="dbg-h">Assisted Passing &amp; Auto-Receive</div>
+  <div class="dbg-h">Passing, Charge Pipeline &amp; Loose-Ball Recovery</div>
   <div id="dbg-pass"></div>
-  <div class="dbg-h">Goalkeeper Predictive AI</div>
-  <div id="dbg-gk"></div>
-  <div class="dbg-h">SI Ball Physics &amp; Shot Telemetry</div>
+  <div class="dbg-h">Ball Physics, Aerodynamics &amp; Dribbling</div>
   <div id="dbg-phys"></div>
-  <div class="dbg-h">Graphics &amp; Switch Audit</div>
+  <div class="dbg-h">Goalkeeper State Machine, Defense &amp; Restarts</div>
+  <div id="dbg-gk"></div>
+  <div class="dbg-h">Performance, Frame Pacing &amp; Anomaly Guard</div>
   <div id="dbg-gfx"></div>
+  <div class="dbg-h">Recent Gameplay Events</div>
+  <div id="dbg-events"></div>
 </div>
 
 <!-- REPEATABLE TRAINING SCENARIOS (Training Mode Only) -->
 <div id="training-bar">
-  <div class="tb-title">Training Drills</div>
-  <button class="tb-btn" data-drill="short_pass">1. Short Pass (Near vs Far)</button>
+  <div class="tb-title">Training &amp; Ball Physics Lab</div>
+  <button class="tb-btn" data-drill="ball_roll_lab">Lab A: Ball Roll (6-24 m/s)</button>
+  <button class="tb-btn" data-drill="dribble_lab">Lab B: Dribble &amp; Shielding</button>
+  <button class="tb-btn" data-drill="throw_in_lab">Lab D: Throw-In (IFAB Law 15)</button>
+  <button class="tb-btn" data-drill="short_pass">1. Short Pass (5-30m)</button>
   <button class="tb-btn" data-drill="through_ball">2. Through Ball Into Space</button>
   <button class="tb-btn" data-drill="auto_receive">3. Auto-Receive &amp; 1st Touch</button>
+  <button class="tb-btn" data-drill="first_touch_lab">Lab C: Aerial/Fast 1st Touch</button>
   <button class="tb-btn" data-drill="gk_low">4a. GK Drill: Low Corner Shot</button>
   <button class="tb-btn" data-drill="gk_high">4b. GK Drill: High Curve Shot</button>
   <button class="tb-btn" data-drill="gk_chip">4c. GK Drill: 1v1 Chip Shot</button>
@@ -147,22 +153,23 @@ export const GAME_TEMPLATE = `<div id="game-container">
             </select>
           </div>
           <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-top: 16px;">
-            <button class="btn-primary" id="btn-start-match">Kick Off 11v11</button>
+            <button class="btn-primary" id="btn-start-match" data-start="true">Kick Off 11v11</button>
             <button class="btn-secondary" id="btn-start-training">Free Training</button>
           </div>
         </div>
 
         <div class="card">
           <h3>FC Online Classic Controls</h3>
-          <div style="font-size: 12px; line-height: 1.75; color: #cbd5e1;">
-            <div><b style="color:var(--accent)">Movement:</b> Arrow Keys · <b>E</b> Sprint · <b>C</b> Close Control / Shield</div>
-            <div><b style="color:var(--accent)">Passing:</b> <b>S</b> Short Pass · <b>W</b> Through Ball · <b>A</b> Lofted / Cross</div>
-            <div><b style="color:var(--accent)">Combos:</b> <b>Q+S</b> One-Two · <b>Q+W</b> Lofted Through · <b>Q</b> Trigger Run</div>
+          <div style="font-size: 12px; line-height: 1.72; color: #cbd5e1;">
+            <div><b style="color:var(--accent)">Movement:</b> Arrow Keys · <b>E</b> Sprint · <b>C</b> Close Control / Shield · <b>C+E</b> Cancel Action</div>
+            <div><b style="color:var(--accent)">Passing:</b> <b>S</b> Short Pass · <b>W</b> Through Ball · <b>A</b> Lofted / Cross · <b>Q+S</b> One-Two · <b>Q+W</b> Lofted Through</div>
+            <div><b style="color:var(--accent)">Feints:</b> <b>D → S</b> Fake Shot · <b>A → S</b> Fake Cross · <b>Shift + Arrows</b> Skill Moves · <b>Q</b> Trigger Run</div>
             <div><b style="color:var(--accent)">Shooting:</b> <b>D</b> Shot · <b>DD</b> Low Driven · <b>Z+D</b> Finesse · <b>Q+D</b> Chip · <b>C+D</b> Trivela</div>
-            <div><b style="color:var(--accent)">Power Shots (Custom):</b> <b>Shift+D</b> Power · <b>Shift+Z+D</b> Knuckle · <b>Shift+Q+D</b> Dip · <b>Shift+C+D</b> Rising</div>
-            <div><b style="color:var(--accent)">Skills:</b> <b>Shift + Arrows</b> Directional Skill Moves</div>
-            <div><b style="color:var(--accent-blue)">Defending:</b> <b>S</b> Switch · <b>D</b> Tackle/Press · <b>A</b> Slide · <b>Q</b> 2nd-Man Press · <b>W</b> GK Rush · <b>C/C+E</b> Jockey</div>
-            <div><b style="color:var(--accent-gold)">Match:</b> <b>F1–F4</b> Tactics · <b>V</b> Camera · <b>Esc</b> Pause</div>
+            <div><b style="color:var(--accent)">Power Shots:</b> <b>Shift+D</b> Power · <b>Shift+Z+D</b> Knuckle · <b>Shift+Q+D</b> Dip · <b>Shift+C+D</b> Rising</div>
+            <div><b style="color:var(--accent-blue)">Defending:</b> <b>S / Tab</b> Instant Switch · <b>Shift+Arrows</b> Dir Switch · <b>D</b> Assisted Contain/Mark · <b>C+D</b> Controlled Contain</div>
+            <div><b style="color:var(--accent-blue)">Tackling:</b> <b>Space</b> Standing Tackle (Hold: Shoulder Contest) · <b>A</b> Slide Tackle · <b>Q</b> 2nd-Man Press · <b>W</b> GK Rush · <b>C/C+E</b> Jockey</div>
+            <div><b style="color:var(--accent-gold)">Throw-In (Law 15):</b> <b>Arrows</b> Aim/Target · <b>S</b> Short · <b>W</b> Leading · <b>A</b> Long (Hold = Power)</div>
+            <div><b style="color:var(--accent-gold)">Match:</b> <b>F1–F4</b> Tactics · <b>V</b> Camera · <b>F9</b> Telemetry · <b>Esc</b> Pause</div>
           </div>
         </div>
       </div>
@@ -220,7 +227,9 @@ export const GAME_TEMPLATE = `<div id="game-container">
         <div class="form-row">
           <label>Frame-Rate Limit</label>
           <select id="sel-fpscap">
-            <option value="0" selected>Unlimited (Monitor Native)</option>
+            <option value="0" selected>Unlimited (Monitor Native / 120Hz+)</option>
+            <option value="144">144 FPS</option>
+            <option value="120">120 FPS</option>
             <option value="60">60 FPS</option>
             <option value="30">30 FPS</option>
           </select>
@@ -246,6 +255,21 @@ export const GAME_TEMPLATE = `<div id="game-container">
         <div class="form-row">
           <label>Master Audio Volume</label>
           <input type="range" id="rng-volume" min="0" max="100" value="70" />
+        </div>
+        <div class="form-row">
+          <label>Defending Style (FC Online)</label>
+          <select id="sel-defending-style">
+            <option value="tactical" selected>Tactical Defending (D Contain · Space Tackle)</option>
+            <option value="legacy">Legacy Assisted Defending (D Auto-Challenge)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Turf Pitch Surface</label>
+          <select id="sel-turf">
+            <option value="standard_grass" selected>Standard Natural Grass (Default)</option>
+            <option value="fast_firm">Fast Firm Pitch (Short Cut)</option>
+            <option value="slow_soft">Slow Soft Pitch (Heavy Grass)</option>
+          </select>
         </div>
         <div class="form-row">
           <label>Developer Gameplay Debug (F9)</label>
