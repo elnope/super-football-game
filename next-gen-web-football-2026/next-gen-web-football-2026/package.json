@@ -1,0 +1,20 @@
+{
+  "name": "next-gen-web-football-2026",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Next Generation Web Football 2026 — 3D 11v11 browser football simulation with eFootball-inspired presentation and FC Online classic keyboard controls.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  }
+}

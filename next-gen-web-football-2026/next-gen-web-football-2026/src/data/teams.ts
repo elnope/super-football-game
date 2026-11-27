@@ -1,0 +1,165 @@
+import { PlayerAttributes, PlayerDefinition, PlayerRole, TeamDefinition } from '../types/game';
+
+function makeAttrs(base: Partial<PlayerAttributes>, isGK = false): PlayerAttributes {
+  const def = isGK ? 62 : 76;
+  return {
+    acceleration: base.acceleration ?? def,
+    sprintSpeed: base.sprintSpeed ?? def,
+    stamina: base.stamina ?? (isGK ? 72 : 82),
+    strength: base.strength ?? def,
+    agility: base.agility ?? def,
+    balance: base.balance ?? def,
+    ballControl: base.ballControl ?? (isGK ? 66 : 80),
+    dribbling: base.dribbling ?? (isGK ? 52 : 78),
+    shortPassing: base.shortPassing ?? (isGK ? 74 : 80),
+    longPassing: base.longPassing ?? (isGK ? 80 : 76),
+    finishing: base.finishing ?? (isGK ? 35 : 74),
+    shotPower: base.shotPower ?? (isGK ? 78 : 79),
+    curve: base.curve ?? (isGK ? 55 : 77),
+    defensiveAwareness: base.defensiveAwareness ?? (isGK ? 72 : 72),
+    standingTackle: base.standingTackle ?? (isGK ? 55 : 72),
+    slidingTackle: base.slidingTackle ?? (isGK ? 52 : 70),
+    gkReflexes: base.gkReflexes ?? (isGK ? 86 : 18),
+    gkPositioning: base.gkPositioning ?? (isGK ? 85 : 18),
+  };
+}
+
+const SKINS = [0xf1c7a6, 0xe2b18c, 0xc98f66, 0x9b6441, 0x6b4129, 0xd8a37c];
+const HAIRS = [0x1c1714, 0x3b281c, 0x6c4c2e, 0xb89452, 0x111111, 0x523624];
+const BOOTS = [0xf59e0b, 0xef4444, 0x38bdf8, 0xe2e8f0, 0x22c55e, 0xa855f7];
+const STYLES: Array<'short' | 'fade' | 'curly' | 'buzz'> = ['short', 'fade', 'curly', 'buzz'];
+
+function mkPlayer(
+  teamPrefix: string,
+  idx: number,
+  name: string,
+  number: number,
+  role: PlayerRole,
+  foot: 'R' | 'L',
+  attrs: Partial<PlayerAttributes>,
+  height = 1.81
+): PlayerDefinition {
+  const isGK = role === 'GK';
+  return {
+    id: `${teamPrefix}_${idx}`,
+    name,
+    number,
+    role,
+    preferredFoot: foot,
+    attributes: makeAttrs(attrs, isGK),
+    appearance: {
+      skinColor: SKINS[(idx * 7 + teamPrefix.charCodeAt(0)) % SKINS.length],
+      hairColor: HAIRS[(idx * 5 + teamPrefix.charCodeAt(1)) % HAIRS.length],
+      hairStyle: STYLES[(idx + teamPrefix.charCodeAt(2)) % STYLES.length],
+      height,
+      bootColor: BOOTS[(idx * 3 + teamPrefix.charCodeAt(0)) % BOOTS.length],
+    },
+  };
+}
+
+export const TEAMS: TeamDefinition[] = [
+  {
+    id: 'royal-madrid-fc',
+    name: 'Royal Valoria FC',
+    shortName: 'RVL',
+    primaryColor: 0xf4f6f9,
+    secondaryColor: 0xd4af37,
+    shortsColor: 0xe8edf5,
+    socksColor: 0xf4f6f9,
+    gkColor: 0x0f766e,
+    accentHex: '#d4af37',
+    defaultFormation: '4-3-3',
+    rating: { att: 90, mid: 88, def: 86 },
+    players: [
+      mkPlayer('RVL', 0, 'M. Vermeer', 1, 'GK', 'L', { gkReflexes: 90, gkPositioning: 89, longPassing: 82 }, 1.94),
+      mkPlayer('RVL', 1, 'D. Alcaraz', 23, 'LB', 'L', { sprintSpeed: 88, acceleration: 87, standingTackle: 83, crossing: 82 } as any, 1.79),
+      mkPlayer('RVL', 2, 'R. Militao-S', 3, 'LCB', 'R', { strength: 88, standingTackle: 87, defensiveAwareness: 86, sprintSpeed: 84 }, 1.87),
+      mkPlayer('RVL', 3, 'A. Rudenberg', 22, 'RCB', 'R', { strength: 90, standingTackle: 88, slidingTackle: 85, defensiveAwareness: 87 }, 1.90),
+      mkPlayer('RVL', 4, 'C. Carvajal-V', 2, 'RB', 'R', { stamina: 89, standingTackle: 84, shortPassing: 83, longPassing: 82 }, 1.75),
+      mkPlayer('RVL', 5, 'A. Tchouam', 14, 'CDM', 'R', { strength: 86, defensiveAwareness: 86, standingTackle: 85, shortPassing: 85 }, 1.87),
+      mkPlayer('RVL', 6, 'J. Bellmont', 5, 'LCM', 'R', { stamina: 92, ballControl: 89, dribbling: 88, shortPassing: 87, finishing: 85 }, 1.86),
+      mkPlayer('RVL', 7, 'F. Valdero', 8, 'RCM', 'R', { sprintSpeed: 89, stamina: 93, shotPower: 91, longPassing: 86 }, 1.82),
+      mkPlayer('RVL', 8, 'V. Junioris', 7, 'LW', 'R', { acceleration: 95, sprintSpeed: 94, dribbling: 93, agility: 93, curve: 85, finishing: 86 }, 1.76),
+      mkPlayer('RVL', 9, 'K. Mbappier', 9, 'ST', 'R', { acceleration: 96, sprintSpeed: 96, finishing: 92, shotPower: 90, dribbling: 92, curve: 86 }, 1.78),
+      mkPlayer('RVL', 10, 'R. Goes', 11, 'RW', 'R', { acceleration: 90, dribbling: 89, curve: 87, finishing: 85, shortPassing: 84 }, 1.74),
+    ],
+  },
+  {
+    id: 'blue-harbor-city',
+    name: 'Blue Harbor City',
+    shortName: 'BHC',
+    primaryColor: 0x5ab4e6,
+    secondaryColor: 0x0f2544,
+    shortsColor: 0xf8fafc,
+    socksColor: 0x5ab4e6,
+    gkColor: 0xea580c,
+    accentHex: '#5ab4e6',
+    defaultFormation: '4-2-3-1',
+    rating: { att: 89, mid: 90, def: 86 },
+    players: [
+      mkPlayer('BHC', 0, 'E. Moraes', 31, 'GK', 'L', { gkReflexes: 88, gkPositioning: 87, longPassing: 91, shortPassing: 86 }, 1.88),
+      mkPlayer('BHC', 1, 'J. Gvardi', 24, 'LB', 'L', { strength: 86, standingTackle: 86, shortPassing: 84, sprintSpeed: 84 }, 1.85),
+      mkPlayer('BHC', 2, 'R. Diogo', 3, 'LCB', 'R', { defensiveAwareness: 89, standingTackle: 89, strength: 89, slidingTackle: 86 }, 1.87),
+      mkPlayer('BHC', 3, 'J. Stoner', 5, 'RCB', 'R', { defensiveAwareness: 86, shortPassing: 86, ballControl: 85, standingTackle: 85 }, 1.88),
+      mkPlayer('BHC', 4, 'K. Walkman', 2, 'RB', 'R', { sprintSpeed: 91, acceleration: 89, strength: 85, standingTackle: 83 }, 1.83),
+      mkPlayer('BHC', 5, 'R. Hernand', 16, 'CDM', 'R', { defensiveAwareness: 90, shortPassing: 91, longPassing: 90, strength: 88, shotPower: 88 }, 1.91),
+      mkPlayer('BHC', 6, 'M. Kovac', 8, 'LCM', 'R', { dribbling: 87, ballControl: 88, shortPassing: 87, agility: 86 }, 1.77),
+      mkPlayer('BHC', 7, 'J. Dokuen', 11, 'LW', 'R', { acceleration: 94, sprintSpeed: 92, dribbling: 91, agility: 93, balance: 88 }, 1.73),
+      mkPlayer('BHC', 8, 'K. De Bruy', 17, 'CAM', 'R', { shortPassing: 94, longPassing: 94, curve: 93, shotPower: 91, finishing: 86 }, 1.81),
+      mkPlayer('BHC', 9, 'P. Fodder', 47, 'RW', 'L', { dribbling: 91, ballControl: 91, curve: 89, finishing: 87, agility: 90 }, 1.71),
+      mkPlayer('BHC', 10, 'E. Haalund', 9, 'ST', 'L', { sprintSpeed: 92, strength: 94, finishing: 95, shotPower: 95, acceleration: 87 }, 1.95),
+    ],
+  },
+  {
+    id: 'crimson-bayern-sc',
+    name: 'Bavaria Crimson SC',
+    shortName: 'BVC',
+    primaryColor: 0xdc1e34,
+    secondaryColor: 0xffffff,
+    shortsColor: 0xb91428,
+    socksColor: 0xdc1e34,
+    gkColor: 0x2563eb,
+    accentHex: '#dc1e34',
+    defaultFormation: '4-2-3-1',
+    rating: { att: 88, mid: 87, def: 85 },
+    players: [
+      mkPlayer('BVC', 0, 'M. Neuman', 1, 'GK', 'R', { gkReflexes: 87, gkPositioning: 89, longPassing: 88 }, 1.93),
+      mkPlayer('BVC', 1, 'A. Davids', 19, 'LB', 'L', { sprintSpeed: 95, acceleration: 94, stamina: 88, dribbling: 85 }, 1.83),
+      mkPlayer('BVC', 2, 'M. Kim-J', 3, 'LCB', 'R', { strength: 88, standingTackle: 86, sprintSpeed: 84, defensiveAwareness: 85 }, 1.90),
+      mkPlayer('BVC', 3, 'D. Upamec', 2, 'RCB', 'R', { strength: 88, sprintSpeed: 86, standingTackle: 85, slidingTackle: 84 }, 1.86),
+      mkPlayer('BVC', 4, 'J. Kimmik', 6, 'RB', 'R', { shortPassing: 89, longPassing: 90, stamina: 92, curve: 88, defensiveAwareness: 84 }, 1.77),
+      mkPlayer('BVC', 5, 'J. Palhin', 16, 'CDM', 'R', { standingTackle: 89, slidingTackle: 88, strength: 88, defensiveAwareness: 87 }, 1.90),
+      mkPlayer('BVC', 6, 'L. Goretz', 8, 'LCM', 'R', { strength: 86, stamina: 88, shotPower: 86, shortPassing: 84 }, 1.89),
+      mkPlayer('BVC', 7, 'L. Sanero', 10, 'LW', 'L', { sprintSpeed: 92, acceleration: 91, curve: 88, shotPower: 87, dribbling: 88 }, 1.83),
+      mkPlayer('BVC', 8, 'J. Musial', 42, 'CAM', 'R', { dribbling: 94, agility: 94, balance: 92, ballControl: 92, finishing: 85 }, 1.84),
+      mkPlayer('BVC', 9, 'M. Oliseh', 17, 'RW', 'L', { curve: 90, dribbling: 89, shortPassing: 86, finishing: 84, longPassing: 85 }, 1.84),
+      mkPlayer('BVC', 10, 'H. Kaner', 9, 'ST', 'R', { finishing: 95, shotPower: 93, shortPassing: 87, longPassing: 86, curve: 88, strength: 86 }, 1.88),
+    ],
+  },
+  {
+    id: 'lombardy-nerazzurri',
+    name: 'Milano Nerazzurri',
+    shortName: 'MLN',
+    primaryColor: 0x1638a8,
+    secondaryColor: 0x111318,
+    shortsColor: 0x111318,
+    socksColor: 0x1638a8,
+    gkColor: 0xeab308,
+    accentHex: '#3b82f6',
+    defaultFormation: '3-5-2',
+    rating: { att: 87, mid: 88, def: 88 },
+    players: [
+      mkPlayer('MLN', 0, 'Y. Sommar', 1, 'GK', 'R', { gkReflexes: 89, gkPositioning: 88, agility: 85 }, 1.83),
+      mkPlayer('MLN', 1, 'A. Baston', 95, 'LCB', 'L', { defensiveAwareness: 88, standingTackle: 88, longPassing: 86, shortPassing: 85 }, 1.90),
+      mkPlayer('MLN', 2, 'F. Acerbo', 15, 'CB', 'L', { defensiveAwareness: 88, strength: 87, standingTackle: 87 }, 1.92),
+      mkPlayer('MLN', 3, 'B. Pavar', 28, 'RCB', 'R', { standingTackle: 86, slidingTackle: 85, defensiveAwareness: 86, shortPassing: 84 }, 1.86),
+      mkPlayer('MLN', 4, 'F. Dimarc', 32, 'LWB', 'L', { curve: 91, longPassing: 89, stamina: 88, shotPower: 87 }, 1.75),
+      mkPlayer('MLN', 5, 'H. Calhan', 20, 'CDM', 'R', { longPassing: 91, shortPassing: 90, curve: 92, shotPower: 89 }, 1.78),
+      mkPlayer('MLN', 6, 'N. Barell', 23, 'LCM', 'R', { stamina: 94, agility: 89, shortPassing: 88, dribbling: 87, standingTackle: 83 }, 1.75),
+      mkPlayer('MLN', 7, 'H. Mkhit', 22, 'RCM', 'R', { shortPassing: 86, ballControl: 86, stamina: 87, agility: 85 }, 1.77),
+      mkPlayer('MLN', 8, 'D. Dumfri', 2, 'RWB', 'R', { sprintSpeed: 89, strength: 88, stamina: 90, acceleration: 86 }, 1.88),
+      mkPlayer('MLN', 9, 'L. Martin', 10, 'LST', 'R', { finishing: 91, strength: 86, balance: 89, agility: 87, shotPower: 88 }, 1.74),
+      mkPlayer('MLN', 10, 'M. Thuram', 9, 'RST', 'R', { sprintSpeed: 90, acceleration: 88, strength: 89, finishing: 86, dribbling: 86 }, 1.92),
+    ],
+  },
+];
